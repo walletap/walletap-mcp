@@ -1,0 +1,33 @@
+name: "@walletap/mcp-server"
+description: "Issue and manage Apple Wallet & Google Wallet passes from any AI assistant"
+version: "0.1.1"
+author: "Walletap"
+license: "MIT"
+homepage: "https://walletap.io"
+repository: "https://github.com/nickmessing/walletap-mcp"
+keywords:
+  - wallet-pass
+  - apple-wallet
+  - google-wallet
+  - loyalty
+  - nfc
+  - mcp
+
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      WALLETAP_API_KEY:
+        type: string
+        description: "Your Walletap API key"
+        required: true
+    required:
+      - WALLETAP_API_KEY
+  commandFunction:
+    command: npx
+    args:
+      - "-y"
+      - "@walletap/mcp-server"
+    env:
+      WALLETAP_API_KEY: "{{config.WALLETAP_API_KEY}}"
