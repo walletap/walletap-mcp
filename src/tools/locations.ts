@@ -4,6 +4,7 @@ import { walletapFetch } from "../client.js";
 export const locationsTools = [
   {
     name: "list_locations",
+    annotations: { title: "List Locations", readOnlyHint: true },
     description:
       "List all locations for the authenticated account. " +
       "Use this to see available business locations for reader deployment or pass association. " +
@@ -15,6 +16,7 @@ export const locationsTools = [
   },
   {
     name: "create_location",
+    annotations: { title: "Create Location", destructiveHint: true },
     description:
       "Create a new business location for reader deployment and pass management. " +
       "Use this when setting up a new store, venue, or checkpoint. " +
@@ -44,6 +46,7 @@ export const locationsTools = [
   },
   {
     name: "update_location",
+    annotations: { title: "Update Location", destructiveHint: true },
     description:
       "Update an existing location's details. " +
       "Use this to correct addresses, rename locations, or update coordinates. " +
@@ -72,6 +75,7 @@ export const locationsTools = [
   },
   {
     name: "delete_location",
+    annotations: { title: "Delete Location", destructiveHint: true },
     description:
       "Delete a location permanently. " +
       "Use with caution — readers associated with this location will need reassignment. " +

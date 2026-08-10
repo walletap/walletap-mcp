@@ -4,6 +4,7 @@ import { walletapFetch } from "../client.js";
 export const passesTools = [
   {
     name: "list_passes",
+    annotations: { title: "List Passes", readOnlyHint: true },
     description:
       "List all passes for a given template with pagination and optional status filtering. " +
       "Use this to browse passes, check counts, or find passes by their installation status. " +
@@ -47,6 +48,7 @@ export const passesTools = [
   },
   {
     name: "search_passes",
+    annotations: { title: "Search Passes", readOnlyHint: true },
     description:
       "Search passes within a template by email or phone number. " +
       "Use this when you need to find a specific customer's pass. " +
@@ -68,6 +70,7 @@ export const passesTools = [
   },
   {
     name: "export_passes",
+    annotations: { title: "Export Passes", readOnlyHint: true },
     description:
       "Export all passes for a template as CSV data. " +
       "Use this to get a full data dump of passes for reporting or migration. " +
@@ -90,6 +93,7 @@ export const passesTools = [
   },
   {
     name: "get_pass",
+    annotations: { title: "Get Pass", readOnlyHint: true },
     description:
       "Get a single pass by ID or by externalId + templateId. " +
       "Returns the pass with wallet download URLs (Apple, Google, Huawei) and installation badge URLs. " +
@@ -136,6 +140,7 @@ export const passesTools = [
   },
   {
     name: "create_pass",
+    annotations: { title: "Create Pass", destructiveHint: true },
     description:
       "Create one or more wallet passes for a template. " +
       "Use this to issue new loyalty cards, event tickets, coupons, or membership passes to customers. " +
@@ -188,7 +193,12 @@ export const passesTools = [
             collectedStamps: z
               .number()
               .optional()
-              .describe("Initial stamp count for stamp cards"),
+              .describe(
+                "Initial stamp count for stamp cards (0–stampCount). " +
+                  "MUST be a top-level field on each pass object — do NOT put it inside " +
+                  "templateFields and do NOT use templateFields.balance. The server reads " +
+                  "this to pick the pre-generated stamp banner. Omit for a fresh pass at 0."
+              ),
           })
         )
         .describe("Array of passes to create (1 or more)"),
@@ -219,6 +229,7 @@ export const passesTools = [
   },
   {
     name: "update_pass",
+    annotations: { title: "Update Pass", destructiveHint: true },
     description:
       "Update an existing pass's fields, stamps, or balance. " +
       "Use this to modify customer data, add/remove loyalty stamps, adjust balance, or invalidate a pass. " +
@@ -292,6 +303,7 @@ export const passesTools = [
   },
   {
     name: "notify_pass",
+    annotations: { title: "Notify Pass Holder", destructiveHint: true },
     description:
       "Send a push notification to a single pass holder via Google Wallet. " +
       "Use this for targeted messages to individual customers (e.g. balance update, reward earned). " +

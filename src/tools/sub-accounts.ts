@@ -4,6 +4,7 @@ import { walletapFetch } from "../client.js";
 export const subAccountsTools = [
   {
     name: "list_sub_accounts",
+    annotations: { title: "List Sub-Accounts", readOnlyHint: true },
     description:
       "List all sub-accounts (team members) for the main account. " +
       "Use this to see who has access and their template permissions. " +
@@ -15,6 +16,7 @@ export const subAccountsTools = [
   },
   {
     name: "create_sub_account",
+    annotations: { title: "Create Sub-Account", destructiveHint: true },
     description:
       "Create a new sub-account (team member) with specific permissions and template access. " +
       "Use this to grant team members limited access to manage specific templates. " +
@@ -47,6 +49,7 @@ export const subAccountsTools = [
   },
   {
     name: "update_sub_account",
+    annotations: { title: "Update Sub-Account", destructiveHint: true },
     description:
       "Update a sub-account's permissions, template access, or active status. " +
       "Use this to grant/revoke access or deactivate a team member. " +
@@ -82,6 +85,7 @@ export const subAccountsTools = [
   },
   {
     name: "delete_sub_account",
+    annotations: { title: "Delete Sub-Account", destructiveHint: true },
     description:
       "Permanently delete a sub-account and revoke all their access. " +
       "Use with caution — this removes the user's Firebase auth account and all template access records. " +

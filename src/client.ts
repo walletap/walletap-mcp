@@ -126,14 +126,34 @@ async function formatHttpError(
       }
     }
     default:
+      // For 5xx, the body usually still contains useful context — e.g. the
+      // /api/files endpoint returns 502 with `{"error":"Upstream returned 404
+      // for <url>"}` when the URL the user gave can't be reached. Surfacing
+      // that to the LLM (and ultimately the user) lets it self-correct
+      // instead of suggesting we're down.
+      try {
+        const body = await response.text();
+        const trimmed = body.trim();
+        if (trimmed) {
+          // Pull out `error` / `message` from JSON if present, otherwise use
+          // the raw body text.
+          try {
+            const parsed = JSON.parse(trimmed);
+            const msg =
+              (parsed && typeof parsed === "object" && (parsed.error || parsed.message)) ||
+              null;
+            if (msg) return `HTTP ${status}: ${String(msg).slice(0, 300)}`;
+          } catch {
+            // not JSON; fall through to raw text
+          }
+          return `HTTP ${status}: ${trimmed.slice(0, 300)}`;
+        }
+      } catch {
+        // body read failed; fall through
+      }
       if (status >= 500) {
         return `Walletap API error (${status}). Try again or check status.walletap.io`;
       }
-      try {
-        const body = await response.text();
-        return `HTTP ${status}: ${body.slice(0, 200)}`;
-      } catch {
-        return `HTTP ${status}`;
-      }
+      return `HTTP ${status}`;
   }
 }

@@ -4,6 +4,7 @@ import { walletapFetch } from "../client.js";
 export const utilityTools = [
   {
     name: "translate_pass_text",
+    annotations: { title: "Translate Pass Text", readOnlyHint: true },
     description:
       "Translate pass text to multiple languages using Google Cloud Translation. " +
       "Use this to localize pass content (field labels, messages) for international customers. " +

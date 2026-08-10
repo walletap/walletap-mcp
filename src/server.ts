@@ -3,8 +3,8 @@ import { zodToJsonSchema } from "zod-to-json-schema";
 import { z } from "zod";
 import { passesTools } from "./tools/passes.js";
 import { templatesTools } from "./tools/templates.js";
+import { filesTools } from "./tools/files.js";
 import { locationsTools } from "./tools/locations.js";
-import { readersTools } from "./tools/readers.js";
 import { subAccountsTools } from "./tools/sub-accounts.js";
 import { utilityTools } from "./tools/utility.js";
 import type { WalletapResult } from "./client.js";
@@ -13,14 +13,15 @@ type ToolDef = {
   name: string;
   description: string;
   schema: z.ZodObject<z.ZodRawShape>;
+  annotations: { title: string; readOnlyHint?: boolean; destructiveHint?: boolean };
   handler: (params: Record<string, unknown>) => Promise<WalletapResult>;
 };
 
 const allTools: ToolDef[] = [
   ...passesTools,
   ...templatesTools,
+  ...filesTools,
   ...locationsTools,
-  ...readersTools,
   ...subAccountsTools,
   ...utilityTools,
 ] as unknown as ToolDef[];
@@ -37,6 +38,7 @@ export function createServer(): McpServer {
       tool.name,
       tool.description,
       tool.schema.shape,
+      tool.annotations,
       async (params) => {
         const result = await tool.handler(params as Record<string, unknown>);
 
