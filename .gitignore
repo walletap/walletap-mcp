@@ -2,3 +2,7 @@ node_modules/
 dist/
 .env
 .env.local
+
+# Credentials minted by the MCP registry publisher (`mcp-publisher login`):
+# a GitHub user-to-server token and a registry JWT. Live secrets — never track.
+.mcpregistry_*_token
