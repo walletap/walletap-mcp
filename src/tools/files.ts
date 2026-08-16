@@ -25,8 +25,16 @@ export const filesTools = [
       "Returns a file_… id you can reference inside a template's pass design as " +
       `{ "fileId": "file_…" } on any image field (logo, hero, icon, strip, background, ` +
       "stamp, thumbnail). When `purpose` is supplied the server generates 1×/2×/3× " +
-      "variants at Apple Wallet spec dimensions. Max source size 10 MiB; PNG / JPEG / WebP only. " +
-      "Source URLs that resolve to private / loopback IPs are refused (SSRF protection).",
+      "variants at Apple Wallet spec dimensions. Max source size 10 MiB. Accepts PNG, " +
+      "JPEG, WebP, SVG, AVIF, HEIC, GIF, TIFF and ICO; anything with a wallet `purpose` " +
+      "is transcoded to PNG. Source URLs that resolve to private / loopback IPs are " +
+      "refused (SSRF protection).\n\n" +
+      "USE A URL YOU HAVE ACTUALLY SEEN — one the user gave you, or one you read out " +
+      "of the page you fetched. Do not construct a plausible-looking asset URL from a " +
+      "brand name: guessed Wikimedia and logo-CDN paths are the single most common " +
+      "cause of failure here. If the fetch reports that the source returned 404, the " +
+      "URL is wrong — find a different one rather than retrying, and ask the user for " +
+      "the image if you cannot.",
     schema: z.object({
       url: z.string().url().describe("Public HTTP(S) URL of the source image."),
       purpose: z

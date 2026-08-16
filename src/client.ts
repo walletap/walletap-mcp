@@ -1,7 +1,20 @@
 import { getAuthHeaders } from "./auth.js";
+import { currentContext } from "./context.js";
 
-const BASE_URL =
-  process.env.WALLETAP_API_BASE_URL ?? "https://api.walletap.io";
+const DEFAULT_BASE_URL = "https://api.walletap.io";
+
+/**
+ * Resolved per call, not captured at module load. A hosted, multi-tenant server
+ * has to be able to vary this per request, and a module-level const is frozen
+ * at the first import for the life of the warm instance.
+ */
+function baseUrl(): string {
+  return (
+    currentContext()?.baseUrl ??
+    process.env.WALLETAP_API_BASE_URL ??
+    DEFAULT_BASE_URL
+  );
+}
 
 export interface WalletapResponse<T = unknown> {
   ok: true;
@@ -25,7 +38,8 @@ export async function walletapFetch<T = unknown>(
 ): Promise<WalletapResult<T>> {
   const { method = "GET", body, params } = options;
 
-  let url = `${BASE_URL}${path}`;
+  const base = baseUrl();
+  let url = `${base}${path}`;
   if (params) {
     const searchParams = new URLSearchParams();
     for (const [key, value] of Object.entries(params)) {
@@ -62,7 +76,7 @@ export async function walletapFetch<T = unknown>(
   } catch (e) {
     return {
       ok: false,
-      error: `Could not reach Walletap API (${BASE_URL}). Check connectivity. Details: ${(e as Error).message}`,
+      error: `Could not reach Walletap API (${base}). Check connectivity. Details: ${(e as Error).message}`,
     };
   }
 
@@ -126,11 +140,11 @@ async function formatHttpError(
       }
     }
     default:
-      // For 5xx, the body usually still contains useful context — e.g. the
-      // /api/files endpoint returns 502 with `{"error":"Upstream returned 404
-      // for <url>"}` when the URL the user gave can't be reached. Surfacing
-      // that to the LLM (and ultimately the user) lets it self-correct
-      // instead of suggesting we're down.
+      // The body usually carries the actionable part — e.g. /api/files answers
+      // 400 with `{"error":"Source returned 404 for <url>. The URL does not
+      // exist ... supply a different URL"}` when the URL the caller gave is
+      // dead. Surfacing that lets the model self-correct instead of retrying a
+      // URL that will never resolve, or concluding that we're down.
       try {
         const body = await response.text();
         const trimmed = body.trim();

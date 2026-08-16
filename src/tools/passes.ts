@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { walletapFetch } from "../client.js";
 
+// What a pass field bag can hold. The API renders these as text on the card and
+// accepts string|number only — advertising them as `unknown` (as this schema
+// once did) let a model send booleans, nulls and nested objects that the API
+// then refused with a bare "Invalid input". Declaring the real type makes the
+// client reject it locally, with a message naming the offending key.
+const passFieldValue = z.union([z.string(), z.number()]);
+
 export const passesTools = [
   {
     name: "list_passes",
@@ -161,15 +168,17 @@ export const passesTools = [
             email: z.string().optional().describe("Customer email"),
             phone: z.string().optional().describe("Customer phone number"),
             templateFields: z
-              .record(z.string(), z.unknown())
+              .record(z.string(), passFieldValue)
               .optional()
               .describe(
-                "Template field values (e.g. memberName, points, validUntil)"
+                "Template field values (e.g. memberName, points, validUntil). " +
+                  "Values must be strings or numbers — they render as text on the " +
+                  "card. Dates accept 'YYYY-MM-DD' or a full ISO 8601 timestamp."
               ),
             customFields: z
-              .record(z.string(), z.unknown())
+              .record(z.string(), passFieldValue)
               .optional()
-              .describe("Custom metadata fields"),
+              .describe("Custom metadata fields (string or number values)"),
             memberId: z
               .string()
               .optional()
@@ -201,7 +210,12 @@ export const passesTools = [
               ),
           })
         )
-        .describe("Array of passes to create (1 or more)"),
+        .min(1)
+        .max(10)
+        .describe(
+          "Array of passes to create — 1 to 10 per call. Split a larger " +
+            "batch across several calls."
+        ),
       sendToEmail: z
         .boolean()
         .optional()
@@ -248,13 +262,16 @@ export const passesTools = [
         .optional()
         .describe("Template ID (required when using externalId)"),
       templateFields: z
-        .record(z.string(), z.unknown())
+        .record(z.string(), passFieldValue)
         .optional()
-        .describe("Template field values to update"),
+        .describe(
+          "Template field values to update. Values must be strings or numbers. " +
+            "Dates accept 'YYYY-MM-DD' or a full ISO 8601 timestamp."
+        ),
       customFields: z
-        .record(z.string(), z.unknown())
+        .record(z.string(), passFieldValue)
         .optional()
-        .describe("Custom metadata to update"),
+        .describe("Custom metadata to update (string or number values)"),
       isValid: z
         .boolean()
         .optional()
@@ -275,8 +292,14 @@ export const passesTools = [
             .describe("If true, count is absolute total across all cards"),
           userId: z
             .string()
+            .min(1)
             .optional()
-            .describe("User ID performing the stamp operation"),
+            .describe(
+              "Leave this unset. It is an internal partition key for the " +
+                "stamp collection, not an identity — the server derives the " +
+                "correct value from the pass. Only send it when mirroring a " +
+                "value a first-party client already used for this pass."
+            ),
         })
         .optional()
         .describe("Stamp collection operation (for stamp cards)"),
