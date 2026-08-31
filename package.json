@@ -42,5 +42,13 @@
   "devDependencies": {
     "@types/node": "^22.0.0",
     "typescript": "^5.7.0"
+  },
+  "homepage": "https://github.com/walletap/walletap-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/walletap/walletap-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/walletap/walletap-mcp/issues"
   }
 }
