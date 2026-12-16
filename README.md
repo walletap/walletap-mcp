@@ -74,6 +74,14 @@ This starts an HTTP server (default port 3001) exposing:
 - `GET /mcp/sse` — Server-Sent Events for streaming
 - `GET /health` — Health check
 
+Every request is served with your `WALLETAP_API_KEY`, so the server only answers callers you allow:
+
+- **By default it listens on `127.0.0.1`** and accepts requests from this machine only. Requests from web pages are refused.
+- **For remote clients** (n8n, Make, Zapier running elsewhere), set `MCP_AUTH_TOKEN` to a long random secret and send it with every request as `Authorization: Bearer <token>`. With a token set you can listen on any interface, for example `MCP_HOST=0.0.0.0`.
+- Listening on any interface other than loopback **without** `MCP_AUTH_TOKEN` is refused at startup.
+
+Generate a token with `openssl rand -hex 32`.
+
 Docker example:
 
 ```dockerfile
@@ -81,6 +89,8 @@ FROM node:22-alpine
 RUN npm install -g @walletap/mcp-server
 ENV WALLETAP_API_KEY=wt_live_xxxxxxxxxxxxxxxxxxxx
 ENV MCP_PORT=3001
+ENV MCP_HOST=0.0.0.0
+# Pass MCP_AUTH_TOKEN at run time: docker run -e MCP_AUTH_TOKEN=... -p 3001:3001 <image>
 EXPOSE 3001
 CMD ["walletap-mcp", "--transport", "http"]
 ```
